@@ -24,8 +24,17 @@ function serviceLabel(ids = []) {
     .join(' + ');
 }
 
-export default function AdminPanel({ appointments, conversations, settings, onRefresh }) {
-  const [tab, setTab] = useState('prioridad');
+export default function AdminPanel({
+  appointments,
+  conversations,
+  settings,
+  tab: controlledTab,
+  onTabChange,
+  onRefresh,
+}) {
+  const [localTab, setLocalTab] = useState('prioridad');
+  const tab = controlledTab ?? localTab;
+  const setTab = onTabChange ?? setLocalTab;
   const [quoteDrafts, setQuoteDrafts] = useState({});
   const [selectedConvPhone, setSelectedConvPhone] = useState(null);
   const [replyText, setReplyText] = useState('');
@@ -129,50 +138,11 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
     }
   }
 
-  const tabs = [
-    { id: 'prioridad', label: 'Prioridad', icon: Inbox, count: pendingReceipts.length + pendingQuotes.length },
-    { id: 'agenda', label: 'Activas', icon: CalendarCheck2, count: confirmedAppts.length },
-    { id: 'ingresos', label: 'Ingresos', icon: DollarSign },
-    { id: 'mensajes', label: 'Mensajería', icon: MessageSquare, count: conversations.length },
-    { id: 'config', label: 'Cuentas', icon: Settings },
-  ];
-
   return (
-    <div className="mx-auto max-w-5xl pb-20 md:pb-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Panel Administrador</h2>
-          <p className="text-xs text-slate-500">Hoy: {getTodayISO()} · Validación manual de anticipos</p>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {tabs.map((t) => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-rosebrand-700 text-white shadow-sm'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{t.label}</span>
-                {typeof t.count === 'number' && t.count > 0 && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                      active ? 'bg-white/20 text-white' : 'bg-rosebrand-100 text-rosebrand-900'
-                    }`}
-                  >
-                    {t.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+    <div className="mx-auto max-w-5xl pb-6">
+      <div className="mb-5">
+        <h2 className="text-xl font-bold text-slate-900">Panel Administrador</h2>
+        <p className="text-xs text-slate-500">Hoy: {getTodayISO()} · Validación manual de anticipos</p>
       </div>
 
       {tab === 'prioridad' && (
@@ -182,7 +152,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
               1. Comprobantes por validar ({pendingReceipts.length})
             </h3>
             {pendingReceipts.length === 0 ? (
-              <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
+              <p className="rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-4 text-sm text-slate-500">
                 No hay comprobantes pendientes de validación.
               </p>
             ) : (
@@ -232,7 +202,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
               2. Solicitudes sin cotizar ({pendingQuotes.length})
             </h3>
             {pendingQuotes.length === 0 ? (
-              <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
+              <p className="rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-4 text-sm text-slate-500">
                 Todas las solicitudes tienen cotización autorizada.
               </p>
             ) : (
@@ -305,7 +275,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
       {tab === 'agenda' && (
         <div className="space-y-3">
           {confirmedAppts.length === 0 ? (
-            <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
+            <p className="rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-4 text-sm text-slate-500">
               No hay citas confirmadas en agenda todavía.
             </p>
           ) : (
@@ -364,17 +334,17 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
                 {currency} {totalRevenue.toFixed(2)}
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-4 shadow-sm">
               <p className="text-xs text-slate-500">Trabajos completados</p>
               <p className="mt-1 text-2xl font-bold text-slate-900">{completedAppts.length}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-4 shadow-sm">
               <p className="text-xs text-slate-500">Citas activas confirmadas</p>
               <p className="mt-1 text-2xl font-bold text-emerald-700">{confirmedAppts.length}</p>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md shadow-sm">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50 text-xs text-slate-500">
                 <tr>
@@ -413,7 +383,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
 
       {tab === 'mensajes' && (
         <div className="grid gap-3 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div className="rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-3 shadow-sm">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
               Conversaciones
             </p>
@@ -440,7 +410,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
             )}
           </div>
 
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:col-span-2">
+          <div className="flex flex-col rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-4 shadow-sm md:col-span-2">
             {!activeConv ? (
               <p className="my-auto text-center text-sm text-slate-400">
                 Selecciona una conversación para ver los mensajes del bot y responder.
@@ -487,7 +457,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
       )}
 
       {tab === 'config' && (
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="space-y-3 rounded-2xl border border-white/80 bg-white/75 backdrop-blur-md p-5 shadow-sm">
           <p className="text-sm font-bold text-slate-900">Cuentas bancarias visibles tras autorizar cotización</p>
           {bankDraft.map((b, idx) => (
             <div key={idx} className="grid gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:grid-cols-4">
@@ -499,7 +469,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
                   copy[idx] = { ...copy[idx], bank: e.target.value };
                   setBankDraft(copy);
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-white/80 bg-white/75 backdrop-blur-md px-2.5 py-1.5 text-xs"
               />
               <input
                 placeholder="Tipo (Ahorros/Cheques)"
@@ -509,7 +479,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
                   copy[idx] = { ...copy[idx], type: e.target.value };
                   setBankDraft(copy);
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-white/80 bg-white/75 backdrop-blur-md px-2.5 py-1.5 text-xs"
               />
               <input
                 placeholder="Número de cuenta"
@@ -519,7 +489,7 @@ export default function AdminPanel({ appointments, conversations, settings, onRe
                   copy[idx] = { ...copy[idx], account: e.target.value };
                   setBankDraft(copy);
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-white/80 bg-white/75 backdrop-blur-md px-2.5 py-1.5 text-xs"
               />
               <input
                 placeholder="Titular"

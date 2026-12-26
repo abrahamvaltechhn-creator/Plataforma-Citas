@@ -15,7 +15,7 @@ export default function StatusBar({ status }) {
   const meta = STATUS_META[status] || STATUS_META.SOLICITUD_RECIBIDA;
 
   return (
-    <div className="rounded-2xl border border-rosebrand-100 bg-white p-4 shadow-sm">
+    <div className="glass-card rounded-2xl p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
           Estado de tu cita
