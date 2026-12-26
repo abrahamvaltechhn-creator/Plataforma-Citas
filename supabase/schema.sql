@@ -132,14 +132,21 @@ create policy "services_public_read" on public.services for select using (active
 -- Admin autenticado tiene acceso total
 create policy "admin_settings_all" on public.settings for all to authenticated using (true) with check (true);
 create policy "admin_services_all" on public.services for all to authenticated using (true) with check (true);
+-- Nota: la tabla appointments NO tiene políticas para el rol anon.
+-- Las clientas leen su cita y suben su comprobante vía /api/appointment-by-token (service_role + access_token).
 create policy "admin_appointments_all" on public.appointments for all to authenticated using (true) with check (true);
 create policy "admin_conversations_all" on public.conversations for all to authenticated using (true) with check (true);
 create policy "admin_messages_all" on public.messages for all to authenticated using (true) with check (true);
 
--- Bucket de Storage para comprobantes y fotos de referencia
+-- Bucket de Storage para comprobantes y fotos de referencia (sin acceso directo para anon)
 insert into storage.buckets (id, name, public)
 values ('receipts', 'receipts', false)
 on conflict (id) do nothing;
+
+create policy "admin_receipts_storage_all" on storage.objects
+  for all to authenticated
+  using (bucket_id = 'receipts')
+  with check (bucket_id = 'receipts');
 
 -- =====================================================================
 -- Realtime para actualizar la barra de estado en vivo
