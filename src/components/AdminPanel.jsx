@@ -105,7 +105,7 @@ export default function AdminPanel({
     const msg = `Hola ${appt.client_name}, no pudimos validar tu solicitud/comprobante para ${appt.appointment_date} (${slotLabel(appt.time_slot)}). Escríbenos por este medio para ayudarte.`;
     await updateAppointment(
       appt.id,
-      { status: 'RECHAZADA', admin_note: 'Rechazada por administración' },
+      { status: 'SOLICITUD_RECIBIDA', admin_note: 'Rechazada por administración - reintentar' },
       msg
     );
     await onRefresh();
