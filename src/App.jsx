@@ -18,6 +18,7 @@ import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { fetchAllData } from './lib/store';
 import ClientView from './components/ClientView';
 import AdminPanel from './components/AdminPanel';
+import AdminAuthGate from './components/AdminAuthGate';
 
 export default function App() {
   const [mode, setMode] = useState(() =>
@@ -283,14 +284,16 @@ export default function App() {
               onRefresh={refresh}
             />
           ) : (
-            <AdminPanel
-              appointments={data.appointments}
-              conversations={data.conversations}
-              settings={data.settings}
-              tab={adminTab}
-              onTabChange={setAdminTab}
-              onRefresh={refresh}
-            />
+            <AdminAuthGate>
+              <AdminPanel
+                appointments={data.appointments}
+                conversations={data.conversations}
+                settings={data.settings}
+                tab={adminTab}
+                onTabChange={setAdminTab}
+                onRefresh={refresh}
+              />
+            </AdminAuthGate>
           )}
         </main>
       </div>
