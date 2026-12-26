@@ -174,7 +174,7 @@ export default function ClientView({ appointments, settings, activeToken, onSele
         )}
 
         {canSeeBanks && (
-          <div className="space-y-4 rounded-2xl border border-rosebrand-100 bg-white p-5 shadow-sm">
+          <div className="glass-card space-y-4 rounded-2xl p-5">
             <div className="grid grid-cols-2 gap-3 rounded-xl bg-rosebrand-50 p-3">
               <div>
                 <p className="text-xs text-rosebrand-700">Total cotizado</p>
@@ -272,7 +272,7 @@ export default function ClientView({ appointments, settings, activeToken, onSele
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-xl space-y-5">
-      <div className="rounded-2xl border border-rosebrand-100 bg-white p-5 shadow-sm">
+      <div className="glass-card rounded-2xl p-5">
         <h2 className="text-lg font-bold text-slate-900">Aparta tu cita</h2>
         <p className="mt-1 text-sm text-slate-500">
           Horario de atención: Lunes a Sábado. Primero enviaremos tu solicitud para autorizar cotización antes de pedir anticipo.
